@@ -1,0 +1,457 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --bg-base: #0b0f17;
+    --bg-sidebar: #070a11;
+    --bg-header: #090d16;
+    --bg-surface: #0e1422;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+  }
+
+  [data-theme="oled"] {
+    color-scheme: dark;
+    --bg-base: #000000;
+    --bg-sidebar: #000000;
+    --bg-header: #000000;
+    --bg-surface: #0a0a0a;
+    --border-subtle: rgba(255, 255, 255, 0.12);
+    --text-main: #f8fafc;
+    --text-muted: #a1a1aa;
+    --text-dim: #71717a;
+  }
+
+  [data-theme="sepia"] {
+    color-scheme: light;
+    --bg-base: #fcf6e8;
+    --bg-sidebar: #f4e4c1;
+    --bg-header: #eddcb9;
+    --bg-surface: #f8eed7;
+    --border-subtle: rgba(67, 40, 24, 0.15);
+    --text-main: #3c2415;
+    --text-muted: #6f4e37;
+    --text-dim: #8c6747;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+}
+
+
+
+/* Auto-expanding textarea support */
+/* Auto-expanding textarea with high readability font sizing and spacing */
+.auto-expand-textarea {
+  field-sizing: content;
+  min-height: 420px;
+  resize: none;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14.5px;
+  line-height: 1.75;
+  letter-spacing: -0.01em;
+  caret-color: #818cf8;
+}
+
+/* Rendered Markdown Dark Mode Typography & Readability */
+.markdown-body {
+  color: #e2e8f0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
+  font-size: 15px;
+}
+
+.markdown-body h1 {
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 1.75rem;
+  margin-bottom: 0.85rem;
+  letter-spacing: -0.025em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.5rem;
+}
+
+.markdown-body h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-top: 1.5rem;
+  margin-bottom: 0.65rem;
+  letter-spacing: -0.02em;
+}
+
+.markdown-body h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.markdown-body h5 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-top: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.markdown-body h6 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 0.75rem;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.markdown-body p {
+  margin-bottom: 1.15rem;
+  color: #cbd5e1;
+}
+
+.markdown-body strong {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.markdown-body em {
+  color: #e2e8f0;
+}
+
+.markdown-body del {
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.markdown-body a {
+  color: #818cf8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.markdown-body a:hover {
+  color: #a5b4fc;
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1.15rem;
+}
+
+.markdown-body ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1.15rem;
+}
+
+.markdown-body li {
+  margin-bottom: 0.35rem;
+  color: #cbd5e1;
+}
+
+/* Checklists */
+.markdown-body li input[type="checkbox"] {
+  margin-right: 0.55rem;
+  accent-color: #6366f1;
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+  cursor: pointer;
+}
+
+.markdown-body li:has(input[type="checkbox"]:checked) {
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.markdown-body blockquote {
+  border-left: 3px solid #6366f1;
+  padding-left: 1.1rem;
+  margin: 1.25rem 0;
+  color: #94a3b8;
+  font-style: italic;
+  background: rgba(99, 102, 241, 0.04);
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-radius: 0 6px 6px 0;
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 1.75rem 0;
+}
+
+.markdown-body code:not(pre code) {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+  background-color: rgba(99, 102, 241, 0.12);
+  color: #38bdf8;
+  padding: 0.18em 0.45em;
+  border-radius: 0.35em;
+  border: 1px solid rgba(99, 102, 241, 0.22);
+}
+
+/* Code Blocks with Header and Copy Button */
+.code-wrapper {
+  background-color: #080c14;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.6rem;
+  overflow: hidden;
+  margin: 1.25rem 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  background-color: #0e1320;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.markdown-body pre {
+  background-color: transparent;
+  padding: 1.1rem;
+  overflow-x: auto;
+  margin: 0;
+  position: relative;
+}
+
+.markdown-body pre code {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: #e2e8f0;
+  background: transparent;
+  padding: 0;
+  border: none;
+  display: block;
+}
+
+/* Syntax Highlighting Colors for Code Letters (VS Code & GitHub Dark inspired) */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #8b949e !important;
+  font-style: italic;
+}
+
+.token.punctuation {
+  color: #94a3b8 !important;
+}
+
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: #79c0ff !important;
+}
+
+.token.boolean {
+  color: #ff7b72 !important;
+  font-weight: 600;
+}
+
+.token.number {
+  color: #f0883e !important;
+  font-weight: 500;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: #7ee787 !important;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+  color: #79c0ff !important;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+  color: #ff7b72 !important;
+  font-weight: 600;
+}
+
+.token.function,
+.token.class-name {
+  color: #d2a8ff !important;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+  color: #ffa657 !important;
+}
+
+.token.important,
+.token.bold {
+  font-weight: bold;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+/* Clean Readable Tables */
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.35rem 0;
+  font-size: 0.9rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.markdown-body th {
+  background-color: #121826;
+  color: #f8fafc;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.825rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.markdown-body td {
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.markdown-body tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.015);
+}
+
+.markdown-body tr:hover {
+  background-color: rgba(99, 102, 241, 0.04);
+}
+
+/* Sepia Markdown Overrides (at end for max specificity) */
+[data-theme="sepia"] .markdown-body {
+  color: #3c2415 !important;
+}
+[data-theme="sepia"] .markdown-body h1,
+[data-theme="sepia"] .markdown-body h2,
+[data-theme="sepia"] .markdown-body h3,
+[data-theme="sepia"] .markdown-body h4,
+[data-theme="sepia"] .markdown-body h5,
+[data-theme="sepia"] .markdown-body h6 {
+  color: #2a180d !important;
+  border-bottom-color: rgba(67, 40, 24, 0.15) !important;
+}
+[data-theme="sepia"] .markdown-body p,
+[data-theme="sepia"] .markdown-body li,
+[data-theme="sepia"] .markdown-body td {
+  color: #4a3222 !important;
+}
+[data-theme="sepia"] .markdown-body strong {
+  color: #211208 !important;
+}
+[data-theme="sepia"] .markdown-body a {
+  color: #b45309 !important;
+}
+[data-theme="sepia"] .markdown-body code:not(pre code) {
+  background-color: rgba(180, 83, 9, 0.12) !important;
+  color: #92400e !important;
+  border-color: rgba(180, 83, 9, 0.25) !important;
+}
+[data-theme="sepia"] .code-wrapper {
+  background-color: #2b1f17 !important;
+  border-color: rgba(67, 40, 24, 0.25) !important;
+}
+[data-theme="sepia"] .code-header {
+  background-color: #211710 !important;
+}
+
+/* Force native inputs and textareas in Sepia theme to never render white */
+[data-theme="sepia"] input,
+[data-theme="sepia"] textarea,
+[data-theme="sepia"] .auto-expand-textarea {
+  background-color: transparent !important;
+  color: #3c2415 !important;
+}
+
+[data-theme="sepia"] input::placeholder,
+[data-theme="sepia"] textarea::placeholder,
+[data-theme="sepia"] .auto-expand-textarea::placeholder {
+  color: #8c6747 !important;
+}
+
+[data-theme="sepia"] input:-webkit-autofill,
+[data-theme="sepia"] textarea:-webkit-autofill {
+  -webkit-text-fill-color: #3c2415 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #fcf6e8 inset !important;
+}
+
+[data-theme="sepia"] ::selection {
+  background-color: rgba(180, 83, 9, 0.25) !important;
+  color: #211208 !important;
+}
+
+[data-theme="sepia"] .preview-page-header {
+  border-bottom-color: rgba(67, 40, 24, 0.15) !important;
+}
+[data-theme="sepia"] .preview-page-header h1 {
+  color: #2a180d !important;
+}
+
+[data-theme="oled"] .preview-page-header {
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+[data-theme="oled"] .preview-page-header h1 {
+  color: #f8fafc !important;
+}

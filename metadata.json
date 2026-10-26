@@ -1,0 +1,6 @@
+{
+  "name": "Notepad Dark - Markdown & Code Notes",
+  "description": "Sleek dark markdown and code notes app with auto-expanding editor, multi-page organization, and instant HTML preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
