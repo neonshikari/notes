@@ -170,5 +170,45 @@ test('getStandaloneHtml includes mobile drawer and toggle handlers', () => {
   assert.ok(html.includes('@media (max-width: 768px)'), 'Must include responsive media query for mobile viewport');
 });
 
+test('parseMarkdownToStructuredHtml never infinite-loops on pipe lines, empty tasks, or huge pastes', () => {
+  const html = getStandaloneHtml();
+  const scriptMatches = [...html.matchAll(/<script[\s\S]*?>([\s\S]*?)<\/script>/gi)];
+  const logicScript = scriptMatches[1][1];
+
+  const startIdx = logicScript.indexOf('function parseMarkdownToStructuredHtml(text) {');
+  const endIdx = logicScript.indexOf('\n    function toggleTaskCheckbox');
+  const fnBody = logicScript.slice(startIdx, endIdx);
+  const parseFn = new Function('text', fnBody + '\nreturn parseMarkdownToStructuredHtml(text);');
+
+  // Previously caused 100% deterministic infinite loops!
+  const edgeCaseDoc = [
+    '| standalone pipe line without table separator',
+    '| another pipe line',
+    '- [ ]',
+    '- [x]',
+    '- [ ] valid task with arrow $\\rightarrow$ done',
+    '```js',
+    'const unclosed = "hello world without closing quote',
+    'const big = "' + 'x'.repeat(30000) + '";',
+    '```',
+    'A'.repeat(12000),
+  ].join('\n');
+
+  const start = performance.now();
+  const out = parseFn(edgeCaseDoc);
+  const elapsed = performance.now() - start;
+
+  assert.ok(out.includes('standalone pipe line without table separator'));
+  assert.ok(out.includes('task-list'));
+  assert.ok(out.includes('→'));
+  assert.ok(elapsed < 400, `Expected < 400ms, got ${elapsed}ms`);
+
+  // Verify progressive chunking & debounce helpers exist in standalone script
+  assert.ok(logicScript.includes('PREVIEW_CHUNK_CHARS'));
+  assert.ok(logicScript.includes('schedulePreviewUpdate'));
+  assert.ok(logicScript.includes('countLinesFast'));
+  assert.ok(logicScript.includes('load-more-preview'));
+});
+
 
 

@@ -115,5 +115,39 @@ test('sortNotes sorts correctly by name (asc and desc)', () => {
   assert.deepEqual(desc.map((n) => n.id), ['1', '3', '2']);
 });
 
+test('calculateNoteStats handles 500KB text quickly and accurately', () => {
+  const line = 'Word1 word2 word3 word4 word5.\n';
+  const bigText = line.repeat(16_000); // ~496 KB
+  const start = performance.now();
+  const stats = calculateNoteStats(bigText);
+  const elapsed = performance.now() - start;
+
+  assert.equal(stats.characters, bigText.length);
+  assert.equal(stats.lines, 16_001);
+  assert.equal(stats.words, 80_000);
+  assert.ok(elapsed < 250, `Expected < 250ms, got ${elapsed}ms`);
+});
+
+test('sliceMarkdownForPreview slices cleanly at newline and closes open code fences', async () => {
+  const { sliceMarkdownForPreview } = await import('./markdown');
+  const openFenceDoc = '# Intro\n\n```js\n' + 'const x = 1;\n'.repeat(300) + '```\n';
+  const sliced = sliceMarkdownForPreview(openFenceDoc, 500);
+  assert.equal(sliced.isTruncated, true);
+  assert.ok(sliced.text.endsWith('\n```'), 'Unclosed fence must be closed cleanly');
+  assert.equal(sliced.totalChars, openFenceDoc.length);
+});
+
+test('renderMarkdownToHtml safely renders huge code blocks and long minified lines without freezing', () => {
+  const hugeMinified = '```javascript\n' + 'const a=1;'.repeat(6000) + '\n```';
+  const start = performance.now();
+  const html = renderMarkdownToHtml(hugeMinified);
+  const elapsed = performance.now() - start;
+
+  assert.ok(html.includes('code-wrapper'));
+  assert.ok(html.includes('const a=1;'));
+  assert.ok(!html.includes('data-code="'), 'Huge code blocks omit bloated data-code attribute');
+  assert.ok(elapsed < 500, `Expected < 500ms for huge code block, got ${elapsed}ms`);
+});
+
 
 

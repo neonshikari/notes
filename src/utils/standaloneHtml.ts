@@ -677,9 +677,9 @@ ${safeInitialData}
     </div>
 
     <div id="workspace">
-      <div id="editor-pane" onscroll="syncScroll('editor')">
+      <div id="editor-pane">
         <input type="text" id="title-input" placeholder="Note Title..." oninput="onTitle()">
-        <textarea id="content-input" placeholder="Write or paste markdown / code here..." oninput="onContent()" onkeydown="onKey(event)"></textarea>
+        <textarea id="content-input" placeholder="Write or paste markdown / code here..." oninput="onContent()" onkeydown="onKey(event)" onscroll="syncScroll('editor')"></textarea>
       </div>
       <div id="preview-pane" onscroll="syncScroll('preview')">
         <div id="preview-title"></div>
@@ -829,37 +829,100 @@ ${safeInitialData}
 
     function replaceArrows(text) {
       if (!text) return '';
-      return String(text)
-        .replace(/\\$\\s*\\\\rightarrow\\s*\\$/g, '→')
-        .replace(/\\$\\s*\\\\to\\s*\\$/g, '→')
-        .replace(/\\\\rightarrow\\b/g, '→')
-        .replace(/\\\\to\\b/g, '→')
-        .replace(/\\$\\s*\\\\leftarrow\\s*\\$/g, '←')
-        .replace(/\\\\leftarrow\\b/g, '←')
-        .replace(/\\$\\s*\\\\leftrightarrow\\s*\\$/g, '↔')
-        .replace(/\\\\leftrightarrow\\b/g, '↔')
-        .replace(/\\$\\s*\\\\Rightarrow\\s*\\$/g, '⇒')
-        .replace(/\\\\Rightarrow\\b/g, '⇒')
-        .replace(/\\$\\s*\\\\Leftarrow\\s*\\$/g, '⇐')
-        .replace(/\\\\Leftarrow\\b/g, '⇐')
-        .replace(/\\$\\s*\\\\Leftrightarrow\\s*\\$/g, '⇔')
-        .replace(/\\\\Leftrightarrow\\b/g, '⇔')
-        .replace(/\\$\\s*\\\\uparrow\\s*\\$/g, '↑')
-        .replace(/\\\\uparrow\\b/g, '↑')
-        .replace(/\\$\\s*\\\\downarrow\\s*\\$/g, '↓')
-        .replace(/\\\\downarrow\\b/g, '↓')
-        .replace(/&amp;(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
-        .replace(/&amp;(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
-        .replace(/&(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
-        .replace(/&(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
-        .replace(/<-->|<->|&lt;--&gt;|&lt;-&gt;/g, '↔')
-        .replace(/<==>|<=>|&lt;==&gt;|&lt;=&gt;/g, '⇔')
-        .replace(/-->|--&gt;/g, '→')
-        .replace(/==>|==&gt;/g, '⇒')
-        .replace(/<--|&lt;--/g, '←')
-        .replace(/(^|\\s)(?:->|-&gt;)(\\s|$)/g, '$1→$2')
-        .replace(/(^|\\s)(?:<-|&lt;-)(\\s|$)/g, '$1←$2')
-        .replace(/(^|\\s)(?:=>|=&gt;)(\\s|$)/g, '$1⇒$2');
+      const str = String(text);
+      if (!/[\\\\&<\\-=]/.test(str)) return str;
+      let out = str;
+      if (out.includes('\\\\')) {
+        out = out
+          .replace(/\\$\\s*\\\\rightarrow\\s*\\$/g, '→')
+          .replace(/\\$\\s*\\\\to\\s*\\$/g, '→')
+          .replace(/\\\\rightarrow\\b/g, '→')
+          .replace(/\\\\to\\b/g, '→')
+          .replace(/\\$\\s*\\\\leftarrow\\s*\\$/g, '←')
+          .replace(/\\\\leftarrow\\b/g, '←')
+          .replace(/\\$\\s*\\\\leftrightarrow\\s*\\$/g, '↔')
+          .replace(/\\\\leftrightarrow\\b/g, '↔')
+          .replace(/\\$\\s*\\\\Rightarrow\\s*\\$/g, '⇒')
+          .replace(/\\\\Rightarrow\\b/g, '⇒')
+          .replace(/\\$\\s*\\\\Leftarrow\\s*\\$/g, '⇐')
+          .replace(/\\\\Leftarrow\\b/g, '⇐')
+          .replace(/\\$\\s*\\\\Leftrightarrow\\s*\\$/g, '⇔')
+          .replace(/\\\\Leftrightarrow\\b/g, '⇔')
+          .replace(/\\$\\s*\\\\uparrow\\s*\\$/g, '↑')
+          .replace(/\\\\uparrow\\b/g, '↑')
+          .replace(/\\$\\s*\\\\downarrow\\s*\\$/g, '↓')
+          .replace(/\\\\downarrow\\b/g, '↓');
+      }
+      if (out.includes('&')) {
+        out = out
+          .replace(/&amp;(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
+          .replace(/&amp;(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
+          .replace(/&(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
+          .replace(/&(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔');
+      }
+      if (out.includes('-') || out.includes('=') || out.includes('&lt;') || out.includes('&gt;')) {
+        out = out
+          .replace(/<-->|<->|&lt;--&gt;|&lt;-&gt;/g, '↔')
+          .replace(/<==>|<=>|&lt;==&gt;|&lt;=&gt;/g, '⇔')
+          .replace(/-->|--&gt;/g, '→')
+          .replace(/==>|==&gt;/g, '⇒')
+          .replace(/<--|&lt;--/g, '←')
+          .replace(/(^|\\s)(?:->|-&gt;)(\\s|$)/g, '$1→$2')
+          .replace(/(^|\\s)(?:<-|&lt;-)(\\s|$)/g, '$1←$2')
+          .replace(/(^|\\s)(?:=>|=&gt;)(\\s|$)/g, '$1⇒$2');
+      }
+      return out;
+    }
+
+    const PREVIEW_CHUNK_CHARS = 80000;
+    let previewRenderLimit = PREVIEW_CHUNK_CHARS;
+    let previewDebounceTimer = null;
+    let previewStale = false;
+
+    function countLinesFast(str) {
+      if (!str) return 0;
+      let lines = 1;
+      for (let i = 0; i < str.length; i++) {
+        if (str.charCodeAt(i) === 10) lines++;
+      }
+      return lines;
+    }
+
+    function sliceMarkdownForPreview(text, maxChars) {
+      const totalChars = text ? text.length : 0;
+      if (!text || totalChars <= maxChars) {
+        return { text: text || '', isTruncated: false, shownChars: totalChars, totalChars };
+      }
+      let cut = text.lastIndexOf('\\n', maxChars);
+      if (cut < maxChars * 0.5) cut = maxChars;
+      let sliced = text.slice(0, cut);
+      const fenceRegex = new RegExp('^[ \\\\t]*' + '${BT3}', 'gm');
+      const fences = sliced.match(fenceRegex);
+      if (fences && fences.length % 2 === 1) {
+        sliced += '\\n' + '${BT3}';
+      }
+      return { text: sliced, isTruncated: true, shownChars: cut, totalChars };
+    }
+
+    function buildPreviewHtml(content) {
+      const slice = sliceMarkdownForPreview(content, previewRenderLimit);
+      let html = parseMarkdownToStructuredHtml(slice.text);
+      if (slice.isTruncated) {
+        const shownKb = Math.max(1, Math.round(slice.shownChars / 1024));
+        const totalKb = Math.max(1, Math.round(slice.totalChars / 1024));
+        html +=
+          '<div data-testid="large-doc-banner" style="margin-top:24px;padding:14px 16px;border-radius:8px;border:1px solid rgba(99,102,241,0.35);background:rgba(99,102,241,0.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">' +
+            '<div style="font-size:12px;line-height:1.5;color:var(--text-muted);">' +
+              '<div style="font-weight:600;color:var(--text);">Large document (' + totalKb.toLocaleString() + ' KB) — showing first ' + shownKb.toLocaleString() + ' KB in preview</div>' +
+              '<div style="opacity:0.8;">All text in the editor and saved file is preserved intact.</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-shrink:0;">' +
+              '<button type="button" data-action="load-more-preview" style="background:var(--accent);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Load next 80 KB</button>' +
+              '<button type="button" data-action="render-all-preview" style="background:transparent;color:var(--text);border:1px solid var(--border);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;">Render all</button>' +
+            '</div>' +
+          '</div>';
+      }
+      return html;
     }
 
     function updateFileIndicator(name, isLinked) {
@@ -1037,37 +1100,49 @@ ${safeInitialData}
 
       function replaceArrows(t) {
         if (!t) return '';
-        return String(t)
-          .replace(/\\$\\s*\\\\rightarrow\\s*\\$/g, '→')
-          .replace(/\\$\\s*\\\\to\\s*\\$/g, '→')
-          .replace(/\\\\rightarrow\\b/g, '→')
-          .replace(/\\\\to\\b/g, '→')
-          .replace(/\\$\\s*\\\\leftarrow\\s*\\$/g, '←')
-          .replace(/\\\\leftarrow\\b/g, '←')
-          .replace(/\\$\\s*\\\\leftrightarrow\\s*\\$/g, '↔')
-          .replace(/\\\\leftrightarrow\\b/g, '↔')
-          .replace(/\\$\\s*\\\\Rightarrow\\s*\\$/g, '⇒')
-          .replace(/\\\\Rightarrow\\b/g, '⇒')
-          .replace(/\\$\\s*\\\\Leftarrow\\s*\\$/g, '⇐')
-          .replace(/\\\\Leftarrow\\b/g, '⇐')
-          .replace(/\\$\\s*\\\\Leftrightarrow\\s*\\$/g, '⇔')
-          .replace(/\\\\Leftrightarrow\\b/g, '⇔')
-          .replace(/\\$\\s*\\\\uparrow\\s*\\$/g, '↑')
-          .replace(/\\\\uparrow\\b/g, '↑')
-          .replace(/\\$\\s*\\\\downarrow\\s*\\$/g, '↓')
-          .replace(/\\\\downarrow\\b/g, '↓')
-          .replace(/&amp;(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
-          .replace(/&amp;(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
-          .replace(/&(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
-          .replace(/&(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
-          .replace(/<-->|<->|&lt;--&gt;|&lt;-&gt;/g, '↔')
-          .replace(/<==>|<=>|&lt;==&gt;|&lt;=&gt;/g, '⇔')
-          .replace(/-->|--&gt;/g, '→')
-          .replace(/==>|==&gt;/g, '⇒')
-          .replace(/<--|&lt;--/g, '←')
-          .replace(/(^|\\s)(?:->|-&gt;)(\\s|$)/g, '$1→$2')
-          .replace(/(^|\\s)(?:<-|&lt;-)(\\s|$)/g, '$1←$2')
-          .replace(/(^|\\s)(?:=>|=&gt;)(\\s|$)/g, '$1⇒$2');
+        const str = String(t);
+        if (!/[\\\\&<\\-=]/.test(str)) return str;
+        let out = str;
+        if (out.includes('\\\\')) {
+          out = out
+            .replace(/\\$\\s*\\\\rightarrow\\s*\\$/g, '→')
+            .replace(/\\$\\s*\\\\to\\s*\\$/g, '→')
+            .replace(/\\\\rightarrow\\b/g, '→')
+            .replace(/\\\\to\\b/g, '→')
+            .replace(/\\$\\s*\\\\leftarrow\\s*\\$/g, '←')
+            .replace(/\\\\leftarrow\\b/g, '←')
+            .replace(/\\$\\s*\\\\leftrightarrow\\s*\\$/g, '↔')
+            .replace(/\\\\leftrightarrow\\b/g, '↔')
+            .replace(/\\$\\s*\\\\Rightarrow\\s*\\$/g, '⇒')
+            .replace(/\\\\Rightarrow\\b/g, '⇒')
+            .replace(/\\$\\s*\\\\Leftarrow\\s*\\$/g, '⇐')
+            .replace(/\\\\Leftarrow\\b/g, '⇐')
+            .replace(/\\$\\s*\\\\Leftrightarrow\\s*\\$/g, '⇔')
+            .replace(/\\\\Leftrightarrow\\b/g, '⇔')
+            .replace(/\\$\\s*\\\\uparrow\\s*\\$/g, '↑')
+            .replace(/\\\\uparrow\\b/g, '↑')
+            .replace(/\\$\\s*\\\\downarrow\\s*\\$/g, '↓')
+            .replace(/\\\\downarrow\\b/g, '↓');
+        }
+        if (out.includes('&')) {
+          out = out
+            .replace(/&amp;(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
+            .replace(/&amp;(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
+            .replace(/&(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
+            .replace(/&(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔');
+        }
+        if (out.includes('-') || out.includes('=') || out.includes('&lt;') || out.includes('&gt;')) {
+          out = out
+            .replace(/<-->|<->|&lt;--&gt;|&lt;-&gt;/g, '↔')
+            .replace(/<==>|<=>|&lt;==&gt;|&lt;=&gt;/g, '⇔')
+            .replace(/-->|--&gt;/g, '→')
+            .replace(/==>|==&gt;/g, '⇒')
+            .replace(/<--|&lt;--/g, '←')
+            .replace(/(^|\\s)(?:->|-&gt;)(\\s|$)/g, '$1→$2')
+            .replace(/(^|\\s)(?:<-|&lt;-)(\\s|$)/g, '$1←$2')
+            .replace(/(^|\\s)(?:=>|=&gt;)(\\s|$)/g, '$1⇒$2');
+        }
+        return out;
       }
 
       if (!text || !text.trim()) {
@@ -1084,6 +1159,20 @@ ${safeInitialData}
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
 
+        // Skip expensive regex syntax highlighting on very large or minified code blocks
+        if (rawCode.length > 25000) {
+          return esc;
+        }
+        let curLineLen = 0;
+        for (let k = 0; k < rawCode.length; k++) {
+          if (rawCode.charCodeAt(k) === 10) {
+            curLineLen = 0;
+          } else {
+            curLineLen++;
+            if (curLineLen > 4000) return esc;
+          }
+        }
+
         const tokens = [];
         function saveToken(html) {
           const id = '«TOK' + tokens.length + '»';
@@ -1096,8 +1185,8 @@ ${safeInitialData}
           return saveToken('<span style="color:#8b949e;font-style:italic;">' + m + '</span>');
         });
 
-        // Strings
-        esc = esc.replace(/("(\\\\.|[^"\\\\])*"|'(\\\\.|[^'\\\\])*'|\\x60(\\\\.|[^\\x60\\\\])*\\x60)/g, (m) => {
+        // Strings (line-bounded to prevent catastrophic backtracking on unclosed quotes)
+        esc = esc.replace(/("(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|\\x60(?:\\\\.|[^\\x60\\\\\\n])*\\x60)/g, (m) => {
           return saveToken('<span style="color:#7ee787;">' + m + '</span>');
         });
 
@@ -1168,23 +1257,36 @@ ${safeInitialData}
         // Escape user-authored HTML before adding any markup generated by this parser.
         let out = escapeHtmlText(str);
 
-        out = out.replace(/!\\[([^\\]]*)\\]\\(([^)\\s]+)(?:\\s+&quot;([^)]*?)&quot;)?\\)/g, (match, alt, url, title) => {
-          if (!isSafeMarkdownUrl(url, true)) return match;
-          const titleAttr = title ? ' title="' + title + '"' : '';
-          return '<img src="' + url + '" alt="' + alt + '"' + titleAttr + ' loading="lazy" style="max-width:100%;border-radius:6px;margin:8px 0;">';
-        });
+        // Skip inline markdown regexes on extreme single lines (e.g. pasted base64/minified bundles)
+        if (str.length > 8000) {
+          return out;
+        }
 
-        out = out.replace(/\\[([^\\]]+)\\]\\(([^)\\s]+)(?:\\s+&quot;([^)]*?)&quot;)?\\)/g, (match, label, url, title) => {
-          if (!isSafeMarkdownUrl(url, false)) return match;
-          const titleAttr = title ? ' title="' + title + '"' : '';
-          return '<a href="' + url + '"' + titleAttr + ' target="_blank" rel="noopener noreferrer">' + label + '</a>';
-        });
+        if (str.includes('[')) {
+          out = out.replace(/!\\[([^\\]]*)\\]\\(([^)\\s]+)(?:\\s+&quot;([^)]*?)&quot;)?\\)/g, (match, alt, url, title) => {
+            if (!isSafeMarkdownUrl(url, true)) return match;
+            const titleAttr = title ? ' title="' + title + '"' : '';
+            return '<img src="' + url + '" alt="' + alt + '"' + titleAttr + ' loading="lazy" style="max-width:100%;border-radius:6px;margin:8px 0;">';
+          });
 
-        out = out.replace(/\\*\\*([^\\*]+)\\*\\*/g, '<strong>$1</strong>');
-        out = out.replace(/__([^_]+)__/g, '<strong>$1</strong>');
-        out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-        out = out.replace(/(^|[^\\*])\\*([^\\*\\n]+)\\*([^\\*]|$)/g, '$1<em>$2</em>$3');
-        out = out.replace(/(^|[^_])_([^_\\n]+)_([^_]|$)/g, '$1<em>$2</em>$3');
+          out = out.replace(/\\[([^\\]]+)\\]\\(([^)\\s]+)(?:\\s+&quot;([^)]*?)&quot;)?\\)/g, (match, label, url, title) => {
+            if (!isSafeMarkdownUrl(url, false)) return match;
+            const titleAttr = title ? ' title="' + title + '"' : '';
+            return '<a href="' + url + '"' + titleAttr + ' target="_blank" rel="noopener noreferrer">' + label + '</a>';
+          });
+        }
+
+        if (str.includes('*')) {
+          out = out.replace(/\\*\\*([^\\*]+)\\*\\*/g, '<strong>$1</strong>');
+          out = out.replace(/(^|[^\\*])\\*([^\\*\\n]+)\\*([^\\*]|$)/g, '$1<em>$2</em>$3');
+        }
+        if (str.includes('_')) {
+          out = out.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+          out = out.replace(/(^|[^_])_([^_\\n]+)_([^_]|$)/g, '$1<em>$2</em>$3');
+        }
+        if (str.includes('~')) {
+          out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+        }
         out = replaceArrows(out);
         return out;
       }
@@ -1194,7 +1296,18 @@ ${safeInitialData}
       const blocks = [];
       let i = 0;
 
+      const TASK_ITEM_RE = /^[ \\t]*[-*+][ \\t]+\\[([ xX])\\](?:[ \\t]+(.*)|[ \\t]*)$/;
+      const TABLE_SEP_RE = /^[ \\t]*\\|?[\\s-:]+\\|[\\s-:|]*$/;
+      function isTableStart(idx) {
+        return (
+          idx + 1 < lines.length &&
+          lines[idx].trim().startsWith('|') &&
+          TABLE_SEP_RE.test(lines[idx + 1])
+        );
+      }
+
       while (i < lines.length) {
+        const prevI = i;
         const line = lines[i];
 
         // Blank lines
@@ -1232,7 +1345,7 @@ ${safeInitialData}
         if (h1) { blocks.push('<h1>' + parseInlineSpans(h1[1].replace(/#+$/, '').trim()) + '</h1>'); i++; continue; }
 
         // Tables: GFM table with header row and separator line
-        if (line.trim().startsWith('|') && i + 1 < lines.length && /^[ \\t]*\\|?[\\s-:]+\\|[\\s-:|]*$/.test(lines[i + 1])) {
+        if (isTableStart(i)) {
           const tableLines = [];
           while (i < lines.length && lines[i].trim().startsWith('|')) {
             tableLines.push(lines[i].trim());
@@ -1281,14 +1394,14 @@ ${safeInitialData}
           continue;
         }
 
-        // Task Checklist: - [x] or - [ ]
-        if (/^[ \\t]*[-*+][ \\t]+\\[([ xX])\\][ \\t]+(.*)$/.test(line)) {
+        // Task Checklist: - [x] or - [ ] (with or without trailing text)
+        if (TASK_ITEM_RE.test(line)) {
           let taskHtml = '<ul class="task-list">';
           while (i < lines.length) {
-            const taskMatch = lines[i].match(/^[ \\t]*[-*+][ \\t]+\\[([ xX])\\][ \\t]+(.*)$/);
+            const taskMatch = lines[i].match(TASK_ITEM_RE);
             if (!taskMatch) break;
             const isChecked = taskMatch[1].toLowerCase() === 'x';
-            taskHtml += '<li class="task-item' + (isChecked ? ' checked' : '') + '"><input type="checkbox" data-task-line="' + i + '" ' + (isChecked ? 'checked' : '') + '><span>' + parseInlineSpans(taskMatch[2]) + '</span></li>';
+            taskHtml += '<li class="task-item' + (isChecked ? ' checked' : '') + '"><input type="checkbox" data-task-line="' + i + '" ' + (isChecked ? 'checked' : '') + '><span>' + parseInlineSpans(taskMatch[2] || '') + '</span></li>';
             i++;
           }
           taskHtml += '</ul>';
@@ -1300,7 +1413,7 @@ ${safeInitialData}
         if (/^[ \\t]*[-*+][ \\t]+(.*)$/.test(line)) {
           let listHtml = '<ul class="md-list">';
           while (i < lines.length) {
-            if (/^[ \\t]*[-*+][ \\t]+\\[[ xX]\\]/.test(lines[i])) break;
+            if (TASK_ITEM_RE.test(lines[i])) break;
             const liMatch = lines[i].match(/^[ \\t]*[-*+][ \\t]+(.*)$/);
             if (!liMatch) break;
             listHtml += '<li>' + parseInlineSpans(liMatch[1]) + '</li>';
@@ -1336,13 +1449,19 @@ ${safeInitialData}
           !/^[ \\t]*>/.test(lines[i]) &&
           !/^[ \\t]*[-*+][ \\t]+/.test(lines[i]) &&
           !/^[ \\t]*\\d+\\.[ \\t]+/.test(lines[i]) &&
-          !lines[i].trim().startsWith('|')
+          !isTableStart(i)
         ) {
           paraLines.push(lines[i]);
           i++;
         }
         if (paraLines.length > 0) {
           blocks.push('<p class="md-p">' + paraLines.map(parseInlineSpans).join('<br>') + '</p>');
+        }
+
+        // Safety guard: guarantee loop progress so malformed syntax can never hang the browser
+        if (i === prevI) {
+          blocks.push('<p class="md-p">' + parseInlineSpans(lines[i]) + '</p>');
+          i++;
         }
       }
 
@@ -1431,8 +1550,15 @@ ${safeInitialData}
         previewTitle.innerText = replaceArrows(n.title || 'Untitled');
         previewTitle.style.display = 'block';
       }
-      if (previewBody) previewBody.innerHTML = parseMarkdownToStructuredHtml(n.content);
-      if (statLines) statLines.innerText = n.content ? (n.content.split('\\n').length + ' lines') : '0 lines';
+      if (previewBody) {
+        if (currentViewMode === 'write') {
+          previewStale = true;
+        } else {
+          previewBody.innerHTML = buildPreviewHtml(n.content);
+          previewStale = false;
+        }
+      }
+      if (statLines) statLines.innerText = countLinesFast(n.content) + ' lines';
       renderNotes();
     }
 
@@ -1600,7 +1726,7 @@ ${safeInitialData}
       render();
     }
 
-    function updatePreview() {
+    function updatePreview(shouldRenderNotes = false) {
       const n = getActive();
       if (!n) {
         render();
@@ -1612,9 +1738,37 @@ ${safeInitialData}
         previewTitle.innerText = replaceArrows(n.title || 'Untitled');
         previewTitle.style.display = 'block';
       }
-      document.getElementById('preview-body').innerHTML = parseMarkdownToStructuredHtml(n.content);
-      document.getElementById('stat-lines').innerText = n.content ? (n.content.split('\\n').length + ' lines') : '0 lines';
-      renderNotes();
+      if (currentViewMode === 'write') {
+        previewStale = true;
+      } else {
+        document.getElementById('preview-body').innerHTML = buildPreviewHtml(n.content);
+        previewStale = false;
+      }
+      document.getElementById('stat-lines').innerText = countLinesFast(n.content) + ' lines';
+      if (shouldRenderNotes) renderNotes();
+    }
+
+    function schedulePreviewUpdate() {
+      if (previewDebounceTimer) {
+        window.clearTimeout(previewDebounceTimer);
+        previewDebounceTimer = null;
+      }
+      const n = getActive();
+      if (!n) return;
+      if (currentViewMode === 'write') {
+        previewStale = true;
+        return;
+      }
+      const len = n.content.length;
+      if (len < 4000) {
+        updatePreview(false);
+        return;
+      }
+      const delay = len > 60000 ? 280 : 120;
+      previewDebounceTimer = window.setTimeout(() => {
+        previewDebounceTimer = null;
+        updatePreview(false);
+      }, delay);
     }
 
     function onContent() {
@@ -1622,15 +1776,26 @@ ${safeInitialData}
       if (!n) return;
       n.content = document.getElementById('content-input').value;
       n.updatedAt = Date.now();
+      let titleChanged = false;
       if (!n.title || n.title === 'Untitled' || n.title === 'Untitled Note') {
-        const line = n.content.split('\\n')[0].replace(/^#+\\s*/, '').trim();
-        if (line) {
-          n.title = line.slice(0, 30);
+        const sample = n.content.length > 500 ? n.content.slice(0, 500) : n.content;
+        const firstLine = sample.split('\\n')[0].replace(/^#+\\s*/, '').trim();
+        if (firstLine) {
+          n.title = firstLine.slice(0, 30);
           document.getElementById('title-input').value = n.title;
+          titleChanged = true;
         }
       }
+      if (n.content.length <= PREVIEW_CHUNK_CHARS) {
+        previewRenderLimit = PREVIEW_CHUNK_CHARS;
+      }
       setDirty(true);
-      updatePreview();
+      document.getElementById('stat-lines').innerText = countLinesFast(n.content) + ' lines';
+      const searchEl = document.getElementById('search');
+      if (titleChanged || (searchEl && searchEl.value.trim())) {
+        renderNotes();
+      }
+      schedulePreviewUpdate();
     }
 
     function onTitle() {
@@ -1950,6 +2115,7 @@ ${safeInitialData}
       const n = { id: String(Date.now()), title: 'Untitled Note', content: '', createdAt: Date.now(), updatedAt: Date.now() };
       notes.unshift(n);
       activeId = n.id;
+      previewRenderLimit = PREVIEW_CHUNK_CHARS;
       setDirty(true);
       saveToStorage();
       render();
@@ -1961,6 +2127,7 @@ ${safeInitialData}
     function select(id) {
       saveToStorage();
       activeId = id;
+      previewRenderLimit = PREVIEW_CHUNK_CHARS;
       render();
       closeMobileSidebar();
     }
@@ -2028,7 +2195,7 @@ ${safeInitialData}
 
     function syncScroll(source) {
       if (currentViewMode !== 'split') return;
-      const ed = document.getElementById('editor-pane');
+      const ed = document.getElementById('content-input');
       const pv = document.getElementById('preview-pane');
       if (!ed || !pv) return;
 
@@ -2064,6 +2231,9 @@ ${safeInitialData}
       document.getElementById('vbtn-split').className = 'tool-btn' + (m === 'split' ? ' active' : '');
       document.getElementById('vbtn-write').className = 'tool-btn' + (m === 'write' ? ' active' : '');
       document.getElementById('vbtn-preview').className = 'tool-btn' + (m === 'preview' ? ' active' : '');
+      if (m !== 'write' && previewStale) {
+        updatePreview(false);
+      }
     }
 
     function downloadMd() {
@@ -2148,6 +2318,17 @@ ${safeInitialData}
       const action = event.target.closest('[data-action]');
       if (action?.dataset.action === 'copy-code') copyCodeSnippet(action);
       if (action?.dataset.action === 'create-note') createNote();
+      if (action?.dataset.action === 'load-more-preview') {
+        previewRenderLimit += PREVIEW_CHUNK_CHARS;
+        updatePreview(false);
+      }
+      if (action?.dataset.action === 'render-all-preview') {
+        const n = getActive();
+        if (n) {
+          previewRenderLimit = n.content.length;
+          updatePreview(false);
+        }
+      }
     });
     previewBodyElement?.addEventListener('change', event => {
       const checkbox = event.target.closest('input[data-task-line]');

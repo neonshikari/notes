@@ -3,25 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { 
   Menu, 
   Plus, 
   Trash2, 
-  Check, 
-  X,
   FileText,
-  Save
 } from 'lucide-react';
 import { NotePage, ViewMode, SortField, SortOrder, ThemeMode } from './types';
 import { 
   INITIAL_PAGES, 
   calculateNoteStats, 
   deriveTitleFromContent, 
-  renderMarkdownToHtml,
   replaceArrows
 } from './utils/markdown';
-import { useAutoResizeTextarea } from './hooks/useAutoResizeTextarea';
 import { Sidebar } from './components/Sidebar';
 import { EditorToolbar } from './components/EditorToolbar';
 import { MarkdownPreview } from './components/MarkdownPreview';
@@ -181,14 +176,14 @@ export default function App() {
   const isSyncingScrollRef = useRef<'editor' | 'preview' | null>(null);
   const fileHandleRef = useRef<any>(null);
 
-  // Synchronized scrolling between editor and preview panes in split mode
+  // Synchronized scrolling between editor textarea and preview pane in split mode
   const handleEditorScroll = useCallback(() => {
     if (viewMode !== 'split') return;
     if (isSyncingScrollRef.current === 'preview') {
       isSyncingScrollRef.current = null;
       return;
     }
-    const editor = editorPaneRef.current;
+    const editor = textareaRef.current;
     const preview = previewPaneRef.current;
     if (!editor || !preview) return;
 
@@ -208,7 +203,7 @@ export default function App() {
       isSyncingScrollRef.current = null;
       return;
     }
-    const editor = editorPaneRef.current;
+    const editor = textareaRef.current;
     const preview = previewPaneRef.current;
     if (!editor || !preview) return;
 
@@ -224,9 +219,6 @@ export default function App() {
 
   // Active note lookup
   const activeNote = notes.find((n) => n.id === activeNoteId) || (notes.length > 0 ? notes[0] : null);
-
-  // Auto-resize textarea dynamically as text is added/pasted
-  useAutoResizeTextarea(textareaRef, activeNote ? activeNote.content : '', 180);
 
   // Explicit Manual Save handler: saves directly into storage/file without downloading duplicate html files
   const handleManualSave = useCallback(async () => {
@@ -479,7 +471,8 @@ export default function App() {
     URL.revokeObjectURL(url);
   }, [notes, activeNoteId, sortBy, dateOrder, nameOrder, theme]);
 
-  const stats = calculateNoteStats(activeNote ? activeNote.content : '');
+  const activeContent = activeNote ? activeNote.content : '';
+  const stats = useMemo(() => calculateNoteStats(activeContent), [activeContent]);
 
   return (
     <div 
@@ -595,19 +588,18 @@ export default function App() {
             <div className="w-full flex flex-col h-full min-h-0">
               {/* Editor / Preview Grid */}
               <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-                {/* Text & Code Editor Pane (Auto-Adjustable size with synchronized scrolling) */}
+                {/* Text & Code Editor Pane (Native viewport scrolling for instant large pastes) */}
                 {(viewMode === 'edit' || viewMode === 'split') && (
                   <div
                     ref={editorPaneRef}
-                    onScroll={handleEditorScroll}
-                    className={`flex-1 overflow-y-auto p-6 sm:p-10 pb-8 flex flex-col ${
+                    className={`flex-1 overflow-hidden p-6 sm:p-8 pb-4 flex flex-col min-w-0 min-h-0 ${
                       viewMode === 'split' 
                         ? (theme === 'sepia' ? 'border-b md:border-b-0 md:border-r border-[#e2d0ab]' : 'border-b md:border-b-0 md:border-r border-white/8') 
                         : ''
                     }`}
                   >
                     {/* Note Title Input Block */}
-                    <div className="pb-4 shrink-0">
+                    <div className="pb-3 shrink-0">
                       <input
                         type="text"
                         value={activeNote.title}
@@ -621,7 +613,7 @@ export default function App() {
                       />
                     </div>
 
-                    <div className="relative flex-1 flex flex-col">
+                    <div className="relative flex-1 min-h-0 flex flex-col">
                       <label htmlFor="markdown-editor" className="sr-only">
                         Markdown and code editor content
                       </label>
@@ -630,9 +622,9 @@ export default function App() {
                         ref={textareaRef}
                         value={activeNote.content}
                         onChange={(e) => handleContentChange(e.target.value)}
-                        placeholder="Type or paste text, markdown, or code blocks here...
-(The field will automatically adjust its size as you enter more text)"
-                        className={`auto-expand-textarea w-full bg-transparent focus:outline-hidden leading-relaxed text-sm selection:bg-indigo-500/30 shrink-0 min-h-[180px] ${
+                        onScroll={handleEditorScroll}
+                        placeholder="Type or paste text, markdown, or code blocks here..."
+                        className={`auto-expand-textarea w-full flex-1 min-h-0 bg-transparent focus:outline-hidden leading-relaxed text-sm selection:bg-indigo-500/30 resize-none overflow-y-auto ${
                           theme === 'sepia' 
                             ? 'text-[#3c2415] placeholder-[#8c6747]' 
                             : 'text-slate-200 placeholder-slate-600'
@@ -648,13 +640,14 @@ export default function App() {
                   <div
                     ref={previewPaneRef}
                     onScroll={handlePreviewScroll}
-                    className={`flex-1 overflow-y-auto ${
+                    className={`flex-1 overflow-y-auto min-w-0 min-h-0 ${
                       theme === 'sepia' ? 'bg-[#f8eed7]' : theme === 'oled' ? 'bg-black/90' : 'bg-[#090d16]/50'
                     }`}
                   >
                     <MarkdownPreview
                       content={activeNote.content}
                       title={activeNote.title}
+                      noteId={activeNote.id}
                       onContentChange={handleContentChange}
                     />
                   </div>

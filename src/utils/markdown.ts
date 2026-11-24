@@ -37,39 +37,58 @@ const LANG_ALIASES: Record<string, string> = {
   rs: 'rust',
 };
 
+export const PREVIEW_CHUNK_CHARS = 80_000;
+const MAX_PRISM_CODE_CHARS = 25_000;
+const MAX_PRISM_LINE_CHARS = 4_000;
+const MAX_DATA_CODE_ATTR_CHARS = 10_000;
+
 export function replaceArrows(text: string): string {
   if (!text) return '';
-  return String(text)
-    .replace(/\$\s*\\rightarrow\s*\$/g, '→')
-    .replace(/\$\s*\\to\s*\$/g, '→')
-    .replace(/\\rightarrow\b/g, '→')
-    .replace(/\\to\b/g, '→')
-    .replace(/\$\s*\\leftarrow\s*\$/g, '←')
-    .replace(/\\leftarrow\b/g, '←')
-    .replace(/\$\s*\\leftrightarrow\s*\$/g, '↔')
-    .replace(/\\leftrightarrow\b/g, '↔')
-    .replace(/\$\s*\\Rightarrow\s*\$/g, '⇒')
-    .replace(/\\Rightarrow\b/g, '⇒')
-    .replace(/\$\s*\\Leftarrow\s*\$/g, '⇐')
-    .replace(/\\Leftarrow\b/g, '⇐')
-    .replace(/\$\s*\\Leftrightarrow\s*\$/g, '⇔')
-    .replace(/\\Leftrightarrow\b/g, '⇔')
-    .replace(/\$\s*\\uparrow\s*\$/g, '↑')
-    .replace(/\\uparrow\b/g, '↑')
-    .replace(/\$\s*\\downarrow\s*\$/g, '↓')
-    .replace(/\\downarrow\b/g, '↓')
-    .replace(/&amp;(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
-    .replace(/&amp;(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
-    .replace(/&(r|l|h)arr;/gi, (m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
-    .replace(/&(r|l|h)Arr;/g, (m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
-    .replace(/<-->|<->|&lt;--&gt;|&lt;-&gt;/g, '↔')
-    .replace(/<==>|<=>|&lt;==&gt;|&lt;=&gt;/g, '⇔')
-    .replace(/-->|--&gt;/g, '→')
-    .replace(/==>|==&gt;/g, '⇒')
-    .replace(/<--|&lt;--/g, '←')
-    .replace(/(^|\s)(?:->|-&gt;)(\s|$)/g, '$1→$2')
-    .replace(/(^|\s)(?:<-|&lt;-)(\s|$)/g, '$1←$2')
-    .replace(/(^|\s)(?:=>|=&gt;)(\s|$)/g, '$1⇒$2');
+  const str = String(text);
+  // Fast-path: skip all regex passes if no arrow trigger characters exist
+  if (!/[\\&<\-=]/.test(str)) return str;
+
+  let out = str;
+  if (out.includes('\\')) {
+    out = out
+      .replace(/\$\s*\\rightarrow\s*\$/g, '→')
+      .replace(/\$\s*\\to\s*\$/g, '→')
+      .replace(/\\rightarrow\b/g, '→')
+      .replace(/\\to\b/g, '→')
+      .replace(/\$\s*\\leftarrow\s*\$/g, '←')
+      .replace(/\\leftarrow\b/g, '←')
+      .replace(/\$\s*\\leftrightarrow\s*\$/g, '↔')
+      .replace(/\\leftrightarrow\b/g, '↔')
+      .replace(/\$\s*\\Rightarrow\s*\$/g, '⇒')
+      .replace(/\\Rightarrow\b/g, '⇒')
+      .replace(/\$\s*\\Leftarrow\s*\$/g, '⇐')
+      .replace(/\\Leftarrow\b/g, '⇐')
+      .replace(/\$\s*\\Leftrightarrow\s*\$/g, '⇔')
+      .replace(/\\Leftrightarrow\b/g, '⇔')
+      .replace(/\$\s*\\uparrow\s*\$/g, '↑')
+      .replace(/\\uparrow\b/g, '↑')
+      .replace(/\$\s*\\downarrow\s*\$/g, '↓')
+      .replace(/\\downarrow\b/g, '↓');
+  }
+  if (out.includes('&')) {
+    out = out
+      .replace(/&amp;(r|l|h)arr;/gi, (_m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
+      .replace(/&amp;(r|l|h)Arr;/g, (_m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔')
+      .replace(/&(r|l|h)arr;/gi, (_m, dir) => dir.toLowerCase() === 'r' ? '→' : dir.toLowerCase() === 'l' ? '←' : '↔')
+      .replace(/&(r|l|h)Arr;/g, (_m, dir) => dir === 'r' ? '⇒' : dir === 'l' ? '⇐' : '⇔');
+  }
+  if (out.includes('-') || out.includes('=') || out.includes('&lt;') || out.includes('&gt;')) {
+    out = out
+      .replace(/<-->|<->|&lt;--&gt;|&lt;-&gt;/g, '↔')
+      .replace(/<==>|<=>|&lt;==&gt;|&lt;=&gt;/g, '⇔')
+      .replace(/-->|--&gt;/g, '→')
+      .replace(/==>|==&gt;/g, '⇒')
+      .replace(/<--|&lt;--/g, '←')
+      .replace(/(^|\s)(?:->|-&gt;)(\s|$)/g, '$1→$2')
+      .replace(/(^|\s)(?:<-|&lt;-)(\s|$)/g, '$1←$2')
+      .replace(/(^|\s)(?:=>|=&gt;)(\s|$)/g, '$1⇒$2');
+  }
+  return out;
 }
 
 function escapeHtml(str: string): string {
@@ -79,6 +98,47 @@ function escapeHtml(str: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function hasVeryLongLine(str: string, maxLineLen: number): boolean {
+  let lineLen = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str.charCodeAt(i) === 10) {
+      lineLen = 0;
+    } else {
+      lineLen++;
+      if (lineLen > maxLineLen) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Slices a large markdown document cleanly on a newline boundary so the preview
+ * stays responsive without breaking an open fenced code block.
+ */
+export function sliceMarkdownForPreview(
+  markdown: string,
+  maxChars: number = PREVIEW_CHUNK_CHARS
+): { text: string; isTruncated: boolean; shownChars: number; totalChars: number } {
+  const totalChars = markdown ? markdown.length : 0;
+  if (!markdown || totalChars <= maxChars) {
+    return { text: markdown || '', isTruncated: false, shownChars: totalChars, totalChars };
+  }
+
+  let cut = markdown.lastIndexOf('\n', maxChars);
+  if (cut < maxChars * 0.5) {
+    cut = maxChars;
+  }
+  let sliced = markdown.slice(0, cut);
+
+  // Close an unclosed fenced code block if the slice cut inside one
+  const fenceMatches = sliced.match(/^[ \t]*```/gm);
+  if (fenceMatches && fenceMatches.length % 2 === 1) {
+    sliced += '\n```';
+  }
+
+  return { text: sliced, isTruncated: true, shownChars: cut, totalChars };
 }
 
 // Configure marked options and code block syntax highlighting
@@ -105,7 +165,13 @@ marked.use({
       const resolvedLang = LANG_ALIASES[cleanLang] || cleanLang;
       let highlightedCode = '';
 
-      if (resolvedLang && Prism.languages[resolvedLang]) {
+      const canHighlight =
+        resolvedLang &&
+        Prism.languages[resolvedLang] &&
+        text.length <= MAX_PRISM_CODE_CHARS &&
+        !hasVeryLongLine(text, MAX_PRISM_LINE_CHARS);
+
+      if (canHighlight) {
         try {
           highlightedCode = Prism.highlight(text, Prism.languages[resolvedLang], resolvedLang);
         } catch {
@@ -116,12 +182,14 @@ marked.use({
       }
 
       const displayLang = cleanLang || 'code';
-      const encodedCode = encodeURIComponent(text);
+      const dataCodeAttr = text.length <= MAX_DATA_CODE_ATTR_CHARS
+        ? ` data-code="${encodeURIComponent(text)}"`
+        : '';
 
       return `<div class="code-wrapper relative group my-4 rounded-lg overflow-hidden border border-white/10 bg-[#090d16] shadow-sm">
   <div class="code-header flex items-center justify-between px-3.5 py-1.5 bg-[#121826] border-b border-white/10 text-xs text-slate-400 select-none">
     <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-400">${displayLang}</span>
-    <button class="code-copy-btn px-2.5 py-0.5 text-[11px] font-mono text-slate-400 hover:text-slate-100 bg-white/5 hover:bg-white/10 rounded transition-colors cursor-pointer border border-white/10 flex items-center gap-1 active:scale-95" data-code="${encodedCode}" type="button" aria-label="Copy code">Copy</button>
+    <button class="code-copy-btn px-2.5 py-0.5 text-[11px] font-mono text-slate-400 hover:text-slate-100 bg-white/5 hover:bg-white/10 rounded transition-colors cursor-pointer border border-white/10 flex items-center gap-1 active:scale-95"${dataCodeAttr} type="button" aria-label="Copy code">Copy</button>
   </div>
   <pre class="p-4 overflow-x-auto m-0 bg-transparent text-[13.5px] leading-relaxed"><code class="language-${resolvedLang || 'plaintext'} font-mono">${highlightedCode}</code></pre>
 </div>`;
@@ -130,10 +198,11 @@ marked.use({
 });
 
 /**
- * Calculates words, characters, lines, and estimated reading time.
+ * Calculates words, characters, lines, and estimated reading time in a single
+ * zero-allocation pass so multi-megabyte pastes remain instant.
  */
 export function calculateNoteStats(content: string): NoteStats {
-  if (!content || !content.trim()) {
+  if (!content) {
     return {
       words: 0,
       characters: 0,
@@ -142,16 +211,55 @@ export function calculateNoteStats(content: string): NoteStats {
     };
   }
 
-  const lines = content.split(/\r\n|\r|\n/).length;
-  const characters = content.length;
-  // Match word characters, unicode words, or code tokens
-  const wordsArray = content.trim().match(/\S+/g);
-  const words = wordsArray ? wordsArray.length : 0;
+  const len = content.length;
+  let lines = 1;
+  let words = 0;
+  let inWord = false;
+  let hasNonWhitespace = false;
+
+  for (let i = 0; i < len; i++) {
+    const code = content.charCodeAt(i);
+    if (code === 10) {
+      // '\n'
+      lines++;
+      inWord = false;
+    } else if (code === 13) {
+      // '\r' (count '\r\n' as a single line break)
+      if (i + 1 >= len || content.charCodeAt(i + 1) !== 10) {
+        lines++;
+      }
+      inWord = false;
+    } else if (
+      code === 32 ||
+      code === 9 ||
+      code === 11 ||
+      code === 12 ||
+      code === 160
+    ) {
+      inWord = false;
+    } else {
+      hasNonWhitespace = true;
+      if (!inWord) {
+        words++;
+        inWord = true;
+      }
+    }
+  }
+
+  if (!hasNonWhitespace) {
+    return {
+      words: 0,
+      characters: 0,
+      lines: 0,
+      readingTimeMinutes: 0,
+    };
+  }
+
   const readingTimeMinutes = Math.max(1, Math.ceil(words / 200));
 
   return {
     words,
-    characters,
+    characters: len,
     lines,
     readingTimeMinutes,
   };
@@ -161,9 +269,13 @@ export function calculateNoteStats(content: string): NoteStats {
  * Derives a clean default title from the first heading or first line of content.
  */
 export function deriveTitleFromContent(content: string, fallback: string = 'Untitled Note'): string {
-  if (!content || !content.trim()) return fallback;
+  if (!content) return fallback;
 
-  const lines = content.split('\n');
+  // Only inspect the leading slice so multi-MB pastes stay O(1)
+  const sample = content.length > 2000 ? content.slice(0, 2000) : content;
+  if (!sample.trim()) return fallback;
+
+  const lines = sample.split('\n');
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -187,7 +299,12 @@ export function deriveTitleFromContent(content: string, fallback: string = 'Unti
  */
 export function renderMarkdownToHtml(markdown: string): string {
   if (!markdown) return '';
-  const rawHtml = marked.parse(markdown) as string;
+  let rawHtml = '';
+  try {
+    rawHtml = marked.parse(markdown) as string;
+  } catch {
+    rawHtml = `<pre><code>${escapeHtml(markdown)}</code></pre>`;
+  }
 
   // If running in browser where window exists, sanitize with DOMPurify
   if (typeof window !== 'undefined') {

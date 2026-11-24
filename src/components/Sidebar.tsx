@@ -87,7 +87,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const renderNoteItem = (note: NotePage) => {
     const isActive = note.id === activeNoteId;
-    const previewText = note.content
+    const contentSample = note.content.length > 600 ? note.content.slice(0, 600) : note.content;
+    const previewText = contentSample
       .replace(/[#*`_~>\-[\]]/g, '')
       .split('\n')
       .map((l) => l.trim())
